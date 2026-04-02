@@ -29,7 +29,6 @@ export async function POST(request: Request) {
   }
 }
 
-// NEW: Add PUT method to handle edits
 export async function PUT(request: Request) {
   try {
     const { id, ...updateData } = await request.json();
