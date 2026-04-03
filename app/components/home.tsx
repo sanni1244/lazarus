@@ -8,6 +8,10 @@ interface Project {
   title?: string;
   description?: string;
   url?: string;
+  githubUrl?: string;
+  cadUrl?: string; // Engineering: Link to CAD/3D View
+  paperUrl?: string; // Engineering: Link to Case Study/Research Paper
+  patentUrl?: string; // Engineering: Link to Patent
   image?: string;
   role?: string;
   tags?: string;
@@ -21,8 +25,21 @@ interface Profile {
   subtitle?: string;
   description?: string;
   phone?: string;
+  email?: string;
+  github?: string;
+  linkedin?: string;
+  twitter?: string;
+  resumeUrl?: string;
   portraitImage?: string;
+  // New Engineering Profile Fields
+  skills?: string;
+  tools?: string;
+  portfolioHeading?: string;
+  portfolioTitle?: string;
+  portfolioSubtitle?: string;
 }
+
+const DEFAULT_IMAGES = ["https://images.unsplash.com/photo-1541888946425-d81bb19480c5?auto=format&fit=crop&w=600&q=80", "https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=600&q=80", "https://images.unsplash.com/photo-1466611668171-337558653211?auto=format&fit=crop&w=600&q=80", "https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=600&q=80", "https://images.unsplash.com/photo-1447752875215-b2761acb3c5d?auto=format&fit=crop&w=600&q=80", "https://images.unsplash.com/photo-1472214103451-9374bd1c798e?auto=format&fit=crop&w=600&q=80", "https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?auto=format&fit=crop&w=600&q=80", "https://images.unsplash.com/photo-1517733925043-473a981544a8?auto=format&fit=crop&w=600&q=80", "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=600&q=80", "https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=600&q=80"];
 
 export default function Home() {
   const [isAdmin, setIsAdmin] = useState(false);
@@ -30,32 +47,41 @@ export default function Home() {
   const [passwordInput, setPasswordInput] = useState("");
   const [isLoading, setIsLoading] = useState(true);
 
-  // Tab state for Admin
   const [adminTab, setAdminTab] = useState<"profile" | "project">("project");
 
   const [projects, setProjects] = useState<Project[]>([]);
   const [profile, setProfile] = useState<Profile>({
     greeting: "👋 Hi I'm",
     name: "Alex Robert",
-    title: "CREATIVE VISUAL",
-    subtitle: "DESIGNER",
-    description: "Lead the charge in advocating for our users' needs and desires through design.",
+    title: "SYSTEMS",
+    subtitle: "ENGINEER",
+    description: "Bridging the gap between complex mechanics and scalable digital systems to build optimized, real-world solutions.",
     phone: "(555)-123-4567",
+    email: "hello@example.com",
     portraitImage: "",
+    skills: "Thermodynamics, Control Systems, Fluid Dynamics, PCB Design",
+    tools: "SolidWorks, AutoCAD, MATLAB, Altium",
+    portfolioHeading: "My Work",
+    portfolioTitle: "FEATURED",
+    portfolioSubtitle: "PROJECTS",
   });
 
-  // Form states for the Admin Project Workspace
+  // Form states for Projects
   const [editingProjectId, setEditingProjectId] = useState<string | null>(null);
   const [formTitle, setFormTitle] = useState("");
   const [formDesc, setFormDesc] = useState("");
   const [formUrl, setFormUrl] = useState("");
+  const [formGithubUrl, setFormGithubUrl] = useState("");
+  const [formCadUrl, setFormCadUrl] = useState("");
+  const [formPaperUrl, setFormPaperUrl] = useState("");
+  const [formPatentUrl, setFormPatentUrl] = useState("");
   const [formImage, setFormImage] = useState("");
   const [formRole, setFormRole] = useState("");
   const [formTags, setFormTags] = useState("");
   const [formDate, setFormDate] = useState("");
   const [projectImageMode, setProjectImageMode] = useState<"url" | "upload">("url");
 
-  // Form states for the Admin Profile Workspace
+  // Form states for Profile
   const [editProfile, setEditProfile] = useState<Profile>(profile);
   const [profileImageMode, setProfileImageMode] = useState<"url" | "upload">("url");
 
@@ -128,11 +154,18 @@ export default function Home() {
   // --- PROJECT MANAGEMENT ---
   const handleSaveProject = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    const finalImage = formImage.trim() !== "" ? formImage : DEFAULT_IMAGES[Math.floor(Math.random() * DEFAULT_IMAGES.length)];
+
     const projectData = {
       title: formTitle,
       description: formDesc,
       url: formUrl,
-      image: formImage,
+      githubUrl: formGithubUrl,
+      cadUrl: formCadUrl,
+      paperUrl: formPaperUrl,
+      patentUrl: formPatentUrl,
+      image: finalImage,
       role: formRole,
       tags: formTags,
       date: formDate,
@@ -171,6 +204,10 @@ export default function Home() {
     setFormTitle(project.title || "");
     setFormDesc(project.description || "");
     setFormUrl(project.url || "");
+    setFormGithubUrl(project.githubUrl || "");
+    setFormCadUrl(project.cadUrl || "");
+    setFormPaperUrl(project.paperUrl || "");
+    setFormPatentUrl(project.patentUrl || "");
     setFormImage(project.image || "");
     setFormRole(project.role || "");
     setFormTags(project.tags || "");
@@ -184,6 +221,10 @@ export default function Home() {
     setFormTitle("");
     setFormDesc("");
     setFormUrl("");
+    setFormGithubUrl("");
+    setFormCadUrl("");
+    setFormPaperUrl("");
+    setFormPatentUrl("");
     setFormImage("");
     setFormRole("");
     setFormTags("");
@@ -232,7 +273,6 @@ export default function Home() {
     <div className="min-h-screen bg-[#0A0A0C] text-white font-sans selection:bg-orange-500 selection:text-white pb-24 overflow-x-hidden">
       {/* HEADER & STEALTH ADMIN */}
       <header className="flex justify-between items-center p-6 border-b border-gray-800/50 backdrop-blur-md sticky top-0 z-50">
-        {/* Cool Stylized Logo */}
         <div className="text-xl md:text-2xl font-black tracking-[0.2em] flex items-center gap-1 select-none">
           <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-500 to-purple-600">PORT</span>
           <span className="text-gray-300">FOLIO</span>
@@ -285,12 +325,88 @@ export default function Home() {
                 <span className="font-serif italic font-light text-gray-400">{profile.subtitle}</span>
               </h1>
               <p className="text-gray-400 text-lg max-w-md leading-relaxed">{profile.description}</p>
-              <div className="flex items-center gap-6 pt-6">
-                <button className="w-28 h-28 rounded-full bg-gradient-to-tr from-orange-600 to-orange-400 flex items-center justify-center text-sm font-bold tracking-widest hover:scale-105 transition-all shadow-[0_0_30px_rgba(255,107,0,0.3)]">{"LET'S TALK"}</button>
-                <div className="text-gray-300 flex items-center gap-3 font-mono">
-                  <span className="w-10 h-10 rounded-full border border-gray-700 flex items-center justify-center text-orange-500 bg-gray-900/50">📞</span>
-                  {profile.phone}
+
+              {/* Skills and Tools Display */}
+              <div className="pt-4 space-y-4">
+                {profile.skills && (
+                  <div>
+                    <h4 className="text-xs text-gray-500 uppercase tracking-widest font-bold mb-2">Technical Skills</h4>
+                    <div className="flex flex-wrap gap-2">
+                      {profile.skills.split(",").map(
+                        (skill, i) =>
+                          skill.trim() && (
+                            <span key={i} className="text-xs border border-gray-700 bg-gray-800/50 text-gray-300 px-3 py-1 rounded-full">
+                              {skill.trim()}
+                            </span>
+                          )
+                      )}
+                    </div>
+                  </div>
+                )}
+                {profile.tools && (
+                  <div>
+                    <h4 className="text-xs text-gray-500 uppercase tracking-widest font-bold mb-2">Software / Tools</h4>
+                    <div className="flex flex-wrap gap-2">
+                      {profile.tools.split(",").map(
+                        (tool, i) =>
+                          tool.trim() && (
+                            <span key={i} className="text-xs bg-orange-900/20 text-orange-400 border border-orange-900/50 px-3 py-1 rounded-full">
+                              {tool.trim()}
+                            </span>
+                          )
+                      )}
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-6 pt-6">
+                <button className="w-28 h-28 rounded-full bg-gradient-to-tr from-orange-600 to-orange-400 flex items-center justify-center text-sm font-bold tracking-widest hover:scale-105 transition-all shadow-[0_0_30px_rgba(255,107,0,0.3)] shrink-0">{"LET'S TALK"}</button>
+
+                <div className="flex flex-col gap-3">
+                  {profile.phone && (
+                    <div className="text-gray-300 flex items-center gap-3 font-mono">
+                      <span className="w-10 h-10 rounded-full border border-gray-700 flex items-center justify-center text-orange-500 bg-gray-900/50">📞</span>
+                      {profile.phone}
+                    </div>
+                  )}
+                  {profile.email && (
+                    <a href={`mailto:${profile.email}`} className="text-gray-300 flex items-center gap-3 font-mono hover:text-orange-500 transition-colors">
+                      <span className="w-10 h-10 rounded-full border border-gray-700 flex items-center justify-center text-orange-500 bg-gray-900/50">✉️</span>
+                      {profile.email}
+                    </a>
+                  )}
                 </div>
+              </div>
+
+              {/* Social Links */}
+              <div className="flex items-center gap-4 pt-4">
+                {profile.github && (
+                  <a href={profile.github} target="_blank" rel="noreferrer" className="text-gray-400 hover:text-white transition-colors">
+                    <svg viewBox="0 0 24 24" fill="currentColor" className="w-6 h-6">
+                      <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"></path>
+                    </svg>
+                  </a>
+                )}
+                {profile.linkedin && (
+                  <a href={profile.linkedin} target="_blank" rel="noreferrer" className="text-gray-400 hover:text-white transition-colors">
+                    <svg viewBox="0 0 24 24" fill="currentColor" className="w-6 h-6">
+                      <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"></path>
+                    </svg>
+                  </a>
+                )}
+                {profile.twitter && (
+                  <a href={profile.twitter} target="_blank" rel="noreferrer" className="text-gray-400 hover:text-white transition-colors">
+                    <svg viewBox="0 0 24 24" fill="currentColor" className="w-6 h-6">
+                      <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"></path>
+                    </svg>
+                  </a>
+                )}
+                {profile.resumeUrl && (
+                  <a href={profile.resumeUrl} target="_blank" rel="noreferrer" className="text-xs font-bold text-orange-500 uppercase tracking-wider border border-gray-700 px-4 py-2 rounded-full hover:bg-gray-800 transition-colors ml-2">
+                    Resume
+                  </a>
+                )}
               </div>
             </div>
           )}
@@ -308,10 +424,10 @@ export default function Home() {
         <section className="mb-24 relative z-10">
           <div className="mb-12">
             <h2 className="text-xs font-bold tracking-[0.3em] text-orange-500 mb-3 uppercase flex items-center gap-2">
-              <span className="w-8 h-[1px] bg-orange-500"></span> My Work
+              <span className="w-8 h-[1px] bg-orange-500"></span> {profile.portfolioHeading || "My Work"}
             </h2>
             <h3 className="text-4xl md:text-5xl font-bold">
-              FEATURED <span className="font-serif italic font-light text-gray-500">PROJECTS</span>
+              {profile.portfolioTitle || "FEATURED"} <span className="font-serif italic font-light text-gray-500">{profile.portfolioSubtitle || "PROJECTS"}</span>
             </h3>
           </div>
 
@@ -337,7 +453,6 @@ export default function Home() {
                       <Image src={project.image || "https://via.placeholder.com/600x400?text=No+Image"} alt={project.title || "Project"} fill sizes="(max-width: 768px) 100vw, 50vw" className="object-cover opacity-90 group-hover:opacity-100 group-hover:scale-105 transition-all duration-700 ease-out" />
                     </div>
 
-                    {/* Auto-expanding Content Area */}
                     <div className="p-6 flex-1 flex flex-col">
                       <div className="flex justify-between items-start mb-2 gap-4">
                         <h4 className="text-xl font-bold text-white leading-tight">{project.title || "Untitled Project"}</h4>
@@ -348,16 +463,50 @@ export default function Home() {
 
                       <p className="text-gray-400 text-sm line-clamp-3 mb-6">{project.description}</p>
 
-                      {/* Footer Area pushed to bottom */}
                       <div className="mt-auto pt-5 border-t border-gray-800/60 flex justify-between items-center">
                         <span className="text-[10px] text-gray-500 font-mono uppercase tracking-wider truncate pr-4">{project.tags}</span>
-                        {project.url && (
-                          <a href={project.url} target="_blank" rel="noreferrer" className="w-9 h-9 shrink-0 rounded-full bg-[#1A1A1E] flex items-center justify-center hover:bg-gray-700 transition-colors group/btn">
-                            <svg className="w-4 h-4 text-gray-300 group-hover/btn:text-white transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
-                            </svg>
-                          </a>
-                        )}
+                        <div className="flex items-center gap-2 shrink-0">
+                          {/* Code/Github */}
+                          {project.githubUrl && (
+                            <a href={project.githubUrl} target="_blank" rel="noreferrer" title="Repository" className="w-9 h-9 shrink-0 rounded-full bg-[#1A1A1E] flex items-center justify-center hover:bg-gray-700 transition-colors group/btn">
+                              <svg viewBox="0 0 24 24" fill="currentColor" className="w-4 h-4 text-gray-300 group-hover/btn:text-white transition-colors">
+                                <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"></path>
+                              </svg>
+                            </a>
+                          )}
+                          {/* CAD / 3D Model */}
+                          {project.cadUrl && (
+                            <a href={project.cadUrl} target="_blank" rel="noreferrer" title="CAD / 3D Model" className="w-9 h-9 shrink-0 rounded-full bg-[#1A1A1E] flex items-center justify-center hover:bg-gray-700 transition-colors group/btn">
+                              <svg className="w-4 h-4 text-gray-300 group-hover/btn:text-white transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path>
+                              </svg>
+                            </a>
+                          )}
+                          {/* Paper / Case Study */}
+                          {project.paperUrl && (
+                            <a href={project.paperUrl} target="_blank" rel="noreferrer" title="Research Paper / Case Study" className="w-9 h-9 shrink-0 rounded-full bg-[#1A1A1E] flex items-center justify-center hover:bg-gray-700 transition-colors group/btn">
+                              <svg className="w-4 h-4 text-gray-300 group-hover/btn:text-white transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                              </svg>
+                            </a>
+                          )}
+                          {/* Patent */}
+                          {project.patentUrl && (
+                            <a href={project.patentUrl} target="_blank" rel="noreferrer" title="Patent / Certification" className="w-9 h-9 shrink-0 rounded-full bg-[#1A1A1E] flex items-center justify-center hover:bg-gray-700 transition-colors group/btn">
+                              <svg className="w-4 h-4 text-gray-300 group-hover/btn:text-white transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"></path>
+                              </svg>
+                            </a>
+                          )}
+                          {/* External Link */}
+                          {project.url && (
+                            <a href={project.url} target="_blank" rel="noreferrer" title="Live Link" className="w-9 h-9 shrink-0 rounded-full bg-[#1A1A1E] flex items-center justify-center hover:bg-gray-700 transition-colors group/btn">
+                              <svg className="w-4 h-4 text-gray-300 group-hover/btn:text-white transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
+                              </svg>
+                            </a>
+                          )}
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -404,6 +553,7 @@ export default function Home() {
                 <h2 className="text-2xl font-bold mb-8 text-white">Profile Details</h2>
 
                 <form onSubmit={handleUpdateProfile} className="space-y-6">
+                  {/* Basic Info */}
                   <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
                     <div className="space-y-2">
                       <label className="text-xs font-bold tracking-wider text-gray-500 uppercase">Greeting</label>
@@ -423,21 +573,77 @@ export default function Home() {
                     </div>
                   </div>
 
+                  {/* Portfolio Section Headings */}
+                  <div className="p-4 bg-gray-900/50 border border-gray-800 rounded-xl space-y-4">
+                    <h3 className="text-sm font-bold text-gray-400 uppercase tracking-widest border-b border-gray-800 pb-2">Portfolio Section Headings</h3>
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                      <div className="space-y-2">
+                        <label className="text-xs font-bold tracking-wider text-gray-500 uppercase">Small Heading (e.g. My Work)</label>
+                        <input type="text" value={editProfile.portfolioHeading || ""} onChange={(e) => setEditProfile({ ...editProfile, portfolioHeading: e.target.value })} className="w-full bg-black/50 border border-gray-800 p-3 rounded-lg focus:border-blue-500 focus:outline-none transition text-white" placeholder="My Work" />
+                      </div>
+                      <div className="space-y-2">
+                        <label className="text-xs font-bold tracking-wider text-gray-500 uppercase">Main Title (e.g. FEATURED)</label>
+                        <input type="text" value={editProfile.portfolioTitle || ""} onChange={(e) => setEditProfile({ ...editProfile, portfolioTitle: e.target.value })} className="w-full bg-black/50 border border-gray-800 p-3 rounded-lg focus:border-blue-500 focus:outline-none transition text-white" placeholder="FEATURED" />
+                      </div>
+                      <div className="space-y-2">
+                        <label className="text-xs font-bold tracking-wider text-gray-500 uppercase">Subtitle (e.g. PROJECTS)</label>
+                        <input type="text" value={editProfile.portfolioSubtitle || ""} onChange={(e) => setEditProfile({ ...editProfile, portfolioSubtitle: e.target.value })} className="w-full bg-black/50 border border-gray-800 p-3 rounded-lg focus:border-blue-500 focus:outline-none transition text-white" placeholder="PROJECTS" />
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Skills and Tools */}
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div className="space-y-2">
+                      <label className="text-xs font-bold tracking-wider text-gray-500 uppercase">Technical Skills (Comma Separated)</label>
+                      <input type="text" value={editProfile.skills || ""} onChange={(e) => setEditProfile({ ...editProfile, skills: e.target.value })} className="w-full bg-black/50 border border-gray-800 p-3 rounded-lg focus:border-blue-500 focus:outline-none transition text-white" placeholder="Fluid Dynamics, Thermodynamics, PCB Design..." />
+                    </div>
+                    <div className="space-y-2">
+                      <label className="text-xs font-bold tracking-wider text-gray-500 uppercase">Tools & Software (Comma Separated)</label>
+                      <input type="text" value={editProfile.tools || ""} onChange={(e) => setEditProfile({ ...editProfile, tools: e.target.value })} className="w-full bg-black/50 border border-gray-800 p-3 rounded-lg focus:border-blue-500 focus:outline-none transition text-white" placeholder="AutoCAD, MATLAB, SolidWorks..." />
+                    </div>
+                  </div>
+
+                  {/* Contact Info */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div className="space-y-2">
+                      <label className="text-xs font-bold tracking-wider text-gray-500 uppercase">Email</label>
+                      <input type="email" value={editProfile.email || ""} onChange={(e) => setEditProfile({ ...editProfile, email: e.target.value })} className="w-full bg-black/50 border border-gray-800 p-3 rounded-lg focus:border-blue-500 focus:outline-none transition text-white" />
+                    </div>
                     <div className="space-y-2">
                       <label className="text-xs font-bold tracking-wider text-gray-500 uppercase">Phone / Contact</label>
                       <input type="text" value={editProfile.phone || ""} onChange={(e) => setEditProfile({ ...editProfile, phone: e.target.value })} className="w-full bg-black/50 border border-gray-800 p-3 rounded-lg focus:border-blue-500 focus:outline-none transition text-white" />
                     </div>
+                  </div>
 
+                  {/* Links */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div className="space-y-2">
-                      <div className="flex justify-between items-center">
-                        <label className="text-xs font-bold tracking-wider text-gray-500 uppercase">Portrait Image</label>
-                        <button type="button" onClick={() => setProfileImageMode(profileImageMode === "url" ? "upload" : "url")} className="text-xs text-blue-500 hover:text-blue-400">
-                          {profileImageMode === "url" ? "Switch to Upload" : "Switch to URL"}
-                        </button>
-                      </div>
-                      {profileImageMode === "url" ? <input type="url" value={editProfile.portraitImage || ""} onChange={(e) => setEditProfile({ ...editProfile, portraitImage: e.target.value })} className="w-full bg-black/50 border border-gray-800 p-3 rounded-lg focus:border-blue-500 focus:outline-none transition text-white" placeholder="https://..." /> : <input type="file" accept="image/*" onChange={(e) => handleFileUpload(e, (val) => setEditProfile({ ...editProfile, portraitImage: val }))} className="w-full bg-black/50 border border-gray-800 p-2 rounded-lg focus:outline-none file:mr-4 file:py-2 file:px-4 file:rounded file:border-0 file:text-sm file:bg-blue-600 file:text-white hover:file:bg-blue-700 text-gray-400" />}
+                      <label className="text-xs font-bold tracking-wider text-gray-500 uppercase">GitHub URL</label>
+                      <input type="url" value={editProfile.github || ""} onChange={(e) => setEditProfile({ ...editProfile, github: e.target.value })} className="w-full bg-black/50 border border-gray-800 p-3 rounded-lg focus:border-blue-500 focus:outline-none transition text-white" placeholder="https://github.com/..." />
                     </div>
+                    <div className="space-y-2">
+                      <label className="text-xs font-bold tracking-wider text-gray-500 uppercase">LinkedIn URL</label>
+                      <input type="url" value={editProfile.linkedin || ""} onChange={(e) => setEditProfile({ ...editProfile, linkedin: e.target.value })} className="w-full bg-black/50 border border-gray-800 p-3 rounded-lg focus:border-blue-500 focus:outline-none transition text-white" placeholder="https://linkedin.com/in/..." />
+                    </div>
+                    <div className="space-y-2">
+                      <label className="text-xs font-bold tracking-wider text-gray-500 uppercase">Twitter / X URL</label>
+                      <input type="url" value={editProfile.twitter || ""} onChange={(e) => setEditProfile({ ...editProfile, twitter: e.target.value })} className="w-full bg-black/50 border border-gray-800 p-3 rounded-lg focus:border-blue-500 focus:outline-none transition text-white" placeholder="https://twitter.com/..." />
+                    </div>
+                    <div className="space-y-2">
+                      <label className="text-xs font-bold tracking-wider text-gray-500 uppercase">Resume URL</label>
+                      <input type="url" value={editProfile.resumeUrl || ""} onChange={(e) => setEditProfile({ ...editProfile, resumeUrl: e.target.value })} className="w-full bg-black/50 border border-gray-800 p-3 rounded-lg focus:border-blue-500 focus:outline-none transition text-white" placeholder="Link to PDF..." />
+                    </div>
+                  </div>
+
+                  <div className="space-y-2">
+                    <div className="flex justify-between items-center">
+                      <label className="text-xs font-bold tracking-wider text-gray-500 uppercase">Portrait Image</label>
+                      <button type="button" onClick={() => setProfileImageMode(profileImageMode === "url" ? "upload" : "url")} className="text-xs text-blue-500 hover:text-blue-400">
+                        {profileImageMode === "url" ? "Switch to Upload" : "Switch to URL"}
+                      </button>
+                    </div>
+                    {profileImageMode === "url" ? <input type="url" value={editProfile.portraitImage || ""} onChange={(e) => setEditProfile({ ...editProfile, portraitImage: e.target.value })} className="w-full bg-black/50 border border-gray-800 p-3 rounded-lg focus:border-blue-500 focus:outline-none transition text-white" placeholder="https://..." /> : <input type="file" accept="image/*" onChange={(e) => handleFileUpload(e, (val) => setEditProfile({ ...editProfile, portraitImage: val }))} className="w-full bg-black/50 border border-gray-800 p-2 rounded-lg focus:outline-none file:mr-4 file:py-2 file:px-4 file:rounded file:border-0 file:text-sm file:bg-blue-600 file:text-white hover:file:bg-blue-700 text-gray-400" />}
                   </div>
 
                   <div className="space-y-2">
@@ -468,18 +674,12 @@ export default function Home() {
                 </div>
 
                 <form onSubmit={handleSaveProject} className="space-y-6">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  {/* Basic Project Info */}
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                     <div className="space-y-2">
                       <label className="text-xs font-bold tracking-wider text-gray-500 uppercase">Project Title</label>
                       <input type="text" value={formTitle} onChange={(e) => setFormTitle(e.target.value)} className="w-full bg-black/50 border border-gray-800 p-3 rounded-lg focus:border-orange-500 focus:outline-none transition text-white" />
                     </div>
-                    <div className="space-y-2">
-                      <label className="text-xs font-bold tracking-wider text-gray-500 uppercase">Live URL</label>
-                      <input type="url" value={formUrl} onChange={(e) => setFormUrl(e.target.value)} className="w-full bg-black/50 border border-gray-800 p-3 rounded-lg focus:border-orange-500 focus:outline-none transition text-white" placeholder="https://..." />
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                     <div className="space-y-2">
                       <label className="text-xs font-bold tracking-wider text-gray-500 uppercase">Your Role</label>
                       <input type="text" value={formRole} onChange={(e) => setFormRole(e.target.value)} className="w-full bg-black/50 border border-gray-800 p-3 rounded-lg focus:border-orange-500 focus:outline-none transition text-white" />
@@ -488,10 +688,63 @@ export default function Home() {
                       <label className="text-xs font-bold tracking-wider text-gray-500 uppercase">Date</label>
                       <input type="text" value={formDate} onChange={(e) => setFormDate(e.target.value)} className="w-full bg-black/50 border border-gray-800 p-3 rounded-lg focus:border-orange-500 focus:outline-none transition text-white" />
                     </div>
-                    <div className="space-y-2">
-                      <label className="text-xs font-bold tracking-wider text-gray-500 uppercase">Tags</label>
-                      <input type="text" value={formTags} onChange={(e) => setFormTags(e.target.value)} className="w-full bg-black/50 border border-gray-800 p-3 rounded-lg focus:border-orange-500 focus:outline-none transition text-white" />
+                  </div>
+
+                  {/* Engineering Specific Links */}
+                  <div className="p-4 bg-gray-900/50 border border-gray-800 rounded-xl space-y-4">
+                    <h3 className="text-sm font-bold text-gray-400 uppercase tracking-widest border-b border-gray-800 pb-2">Project Assets & Links</h3>
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                      <div className="space-y-2">
+                        <label className="text-xs font-bold tracking-wider text-gray-500 uppercase flex items-center gap-2">
+                          <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
+                          </svg>{" "}
+                          Live URL
+                        </label>
+                        <input type="url" value={formUrl} onChange={(e) => setFormUrl(e.target.value)} className="w-full bg-black/50 border border-gray-800 p-3 rounded-lg focus:border-orange-500 focus:outline-none transition text-white text-sm" placeholder="https://..." />
+                      </div>
+                      <div className="space-y-2">
+                        <label className="text-xs font-bold tracking-wider text-gray-500 uppercase flex items-center gap-2">
+                          <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"></path>
+                          </svg>{" "}
+                          GitHub Repo
+                        </label>
+                        <input type="url" value={formGithubUrl} onChange={(e) => setFormGithubUrl(e.target.value)} className="w-full bg-black/50 border border-gray-800 p-3 rounded-lg focus:border-orange-500 focus:outline-none transition text-white text-sm" placeholder="https://github.com/..." />
+                      </div>
+                      <div className="space-y-2">
+                        <label className="text-xs font-bold tracking-wider text-gray-500 uppercase flex items-center gap-2">
+                          <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path>
+                          </svg>{" "}
+                          CAD / 3D Model
+                        </label>
+                        <input type="url" value={formCadUrl} onChange={(e) => setFormCadUrl(e.target.value)} className="w-full bg-black/50 border border-gray-800 p-3 rounded-lg focus:border-orange-500 focus:outline-none transition text-white text-sm" placeholder="Link to SolidWorks/AutoCAD view..." />
+                      </div>
+                      <div className="space-y-2">
+                        <label className="text-xs font-bold tracking-wider text-gray-500 uppercase flex items-center gap-2">
+                          <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                          </svg>{" "}
+                          Case Study / Paper
+                        </label>
+                        <input type="url" value={formPaperUrl} onChange={(e) => setFormPaperUrl(e.target.value)} className="w-full bg-black/50 border border-gray-800 p-3 rounded-lg focus:border-orange-500 focus:outline-none transition text-white text-sm" placeholder="Link to PDF/Research..." />
+                      </div>
+                      <div className="space-y-2">
+                        <label className="text-xs font-bold tracking-wider text-gray-500 uppercase flex items-center gap-2">
+                          <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"></path>
+                          </svg>{" "}
+                          Patent Link
+                        </label>
+                        <input type="url" value={formPatentUrl} onChange={(e) => setFormPatentUrl(e.target.value)} className="w-full bg-black/50 border border-gray-800 p-3 rounded-lg focus:border-orange-500 focus:outline-none transition text-white text-sm" placeholder="Link to patent registry..." />
+                      </div>
                     </div>
+                  </div>
+
+                  <div className="space-y-2">
+                    <label className="text-xs font-bold tracking-wider text-gray-500 uppercase">Tags</label>
+                    <input type="text" value={formTags} onChange={(e) => setFormTags(e.target.value)} className="w-full bg-black/50 border border-gray-800 p-3 rounded-lg focus:border-orange-500 focus:outline-none transition text-white" placeholder="React, Node, Python..." />
                   </div>
 
                   <div className="space-y-2">
@@ -501,7 +754,7 @@ export default function Home() {
                         {projectImageMode === "url" ? "Switch to Upload" : "Switch to URL"}
                       </button>
                     </div>
-                    {projectImageMode === "url" ? <input type="url" value={formImage} onChange={(e) => setFormImage(e.target.value)} className="w-full bg-black/50 border border-gray-800 p-3 rounded-lg focus:border-orange-500 focus:outline-none transition text-white" placeholder="https://..." /> : <input type="file" accept="image/*" onChange={(e) => handleFileUpload(e, setFormImage)} className="w-full bg-black/50 border border-gray-800 p-2 rounded-lg focus:outline-none file:mr-4 file:py-2 file:px-4 file:rounded file:border-0 file:text-sm file:bg-orange-500 file:text-white hover:file:bg-orange-600 text-gray-400" />}
+                    {projectImageMode === "url" ? <input type="url" value={formImage} onChange={(e) => setFormImage(e.target.value)} className="w-full bg-black/50 border border-gray-800 p-3 rounded-lg focus:border-orange-500 focus:outline-none transition text-white" placeholder="Leave empty for default image..." /> : <input type="file" accept="image/*" onChange={(e) => handleFileUpload(e, setFormImage)} className="w-full bg-black/50 border border-gray-800 p-2 rounded-lg focus:outline-none file:mr-4 file:py-2 file:px-4 file:rounded file:border-0 file:text-sm file:bg-orange-500 file:text-white hover:file:bg-orange-600 text-gray-400" />}
                   </div>
 
                   <div className="space-y-2">
