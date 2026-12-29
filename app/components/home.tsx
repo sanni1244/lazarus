@@ -167,6 +167,8 @@ export default function Home() {
   const handleSaveProject = async (e: React.FormEvent) => {
     e.preventDefault();
 
+    // Runs in the submit handler, not during render.
+    // eslint-disable-next-line react-hooks/purity
     const finalImage = formImage.trim() !== "" ? formImage : DEFAULT_IMAGES[Math.floor(Math.random() * DEFAULT_IMAGES.length)];
 
     const projectData = {
