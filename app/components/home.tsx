@@ -46,6 +46,7 @@ export default function Home() {
   const [showLogin, setShowLogin] = useState(false);
   const [passwordInput, setPasswordInput] = useState("");
   const [isLoading, setIsLoading] = useState(true);
+  const [isProjectsLoading, setIsProjectsLoading] = useState(true);
 
   const [adminTab, setAdminTab] = useState<"profile" | "project">("project");
 
@@ -87,28 +88,39 @@ export default function Home() {
 
   // --- DATA FETCHING ---
   useEffect(() => {
-    const fetchData = async () => {
+    // Profile and projects load independently, so each shows as soon as it arrives.
+    const fetchProfile = async () => {
       try {
-        const [projectsRes, profileRes] = await Promise.all([fetch("/api/projects"), fetch("/api/profile")]);
-
-        if (projectsRes.ok) {
-          const data = await projectsRes.json();
-          setProjects(data);
-        }
+        const profileRes = await fetch("/api/profile");
         if (profileRes.ok) {
           const data = await profileRes.json();
           if (data && Object.keys(data).length > 0) {
             setProfile(data);
             setEditProfile(data);
+            if (typeof data.portraitImage === "string" && data.portraitImage.startsWith("/api/media/")) setProfileImageMode("upload");
           }
         }
       } catch (error) {
-        console.error("Failed to load data", error);
+        console.error("Failed to load profile", error);
       } finally {
         setIsLoading(false);
       }
     };
-    fetchData();
+    const fetchProjects = async () => {
+      try {
+        const projectsRes = await fetch("/api/projects");
+        if (projectsRes.ok) {
+          const data = await projectsRes.json();
+          setProjects(Array.isArray(data) ? data : []);
+        }
+      } catch (error) {
+        console.error("Failed to load projects", error);
+      } finally {
+        setIsProjectsLoading(false);
+      }
+    };
+    fetchProfile();
+    fetchProjects();
   }, []);
 
   // --- UTILS ---
@@ -212,7 +224,7 @@ export default function Home() {
     setFormRole(project.role || "");
     setFormTags(project.tags || "");
     setFormDate(project.date || "");
-    setProjectImageMode(project.image?.startsWith("data:image") ? "upload" : "url");
+    setProjectImageMode(project.image?.startsWith("data:image") || project.image?.startsWith("/api/media/") ? "upload" : "url");
     window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
   };
 
@@ -431,10 +443,22 @@ export default function Home() {
             </h3>
           </div>
 
-          {isLoading ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 gap-6">
-              {[1, 2].map((i) => (
-                <div key={i} className="h-[400px] bg-gray-800/50 rounded-xl animate-pulse"></div>
+          {isProjectsLoading ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8" aria-busy="true" aria-label="Loading projects">
+              {[0, 1, 2].map((i) => (
+                <div key={i} className="overflow-hidden rounded-xs bg-[#111114] border border-gray-800/60 flex flex-col animate-pulse">
+                  <div className="h-52 w-full bg-gray-800/60" />
+                  <div className="p-6 space-y-3">
+                    <div className="h-5 w-2/3 bg-gray-800 rounded" />
+                    <div className="h-3 w-1/4 bg-gray-800/80 rounded" />
+                    <div className="h-3 w-full bg-gray-800/60 rounded" />
+                    <div className="h-3 w-5/6 bg-gray-800/60 rounded" />
+                    <div className="pt-5 mt-2 border-t border-gray-800/60 flex justify-between">
+                      <div className="h-3 w-1/3 bg-gray-800/60 rounded" />
+                      <div className="h-6 w-16 bg-gray-800/60 rounded" />
+                    </div>
+                  </div>
+                </div>
               ))}
             </div>
           ) : projects.length === 0 ? (
@@ -450,7 +474,7 @@ export default function Home() {
                 <div key={project.id} className="group relative flex">
                   <div className="flex-1 overflow-hidden rounded-xs bg-[#111114] border border-gray-800/60 flex flex-col hover:border-gray-600 transition-colors">
                     <div className="relative h-52 w-full shrink-0 overflow-hidden bg-black">
-                      <Image src={project.image || "https://via.placeholder.com/600x400?text=No+Image"} alt={project.title || "Project"} fill sizes="(max-width: 768px) 100vw, 50vw" className="object-cover opacity-90 group-hover:opacity-100 group-hover:scale-105 transition-all duration-700 ease-out" />
+                      <Image src={project.image || "https://via.placeholder.com/600x400?text=No+Image"} alt={project.title || "Project"} fill sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw" className="object-cover opacity-90 group-hover:opacity-100 group-hover:scale-105 transition-all duration-700 ease-out" />
                     </div>
 
                     <div className="p-6 flex-1 flex flex-col">
